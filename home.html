@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block kelas_body %}beranda{% endblock %}
+{% block isi %}
+<section class="hero">
+  <h1>Baca tanda di balik kata.</h1>
+  <p>Aplikasi ini membaca unggahan atau komentar berbahasa Inggris dan menilai apakah tulisannya menunjukkan indikasi depresi atau normal, menggunakan model Support Vector Machine yang dilatih dari {{ "{:,}".format(meta.jumlah_data|int).replace(",", ".") }} postingan Reddit.</p>
+  <div class="ajakan">
+    <a class="tombol" href="{{ url_for('klasifikasi') }}">
+      Mulai klasifikasi
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+    <a class="tombol-dua" href="{{ url_for('tentang') }}">Tentang model</a>
+  </div>
+</section>
+
+<section>
+  <h2 class="judul-bagian">Cara kerjanya</h2>
+  <ol class="alur">
+    <li class="kartu">
+      <h3>Tulis atau tempel teks</h3>
+      <p>Masukkan kalimat berbahasa Inggris, misalnya unggahan media sosial.</p>
+    </li>
+    <li class="kartu">
+      <h3>Teks dibersihkan</h3>
+      <p>Tautan, simbol, dan slang dirapikan, lalu teks diubah menjadi angka dengan TF-IDF.</p>
+    </li>
+    <li class="kartu">
+      <h3>SVM memutuskan</h3>
+      <p>Model menilai teks condong ke depresi atau normal, lengkap dengan kata yang paling berpengaruh.</p>
+    </li>
+  </ol>
+</section>
+{% endblock %}

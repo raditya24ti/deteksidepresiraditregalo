@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block judul %}Deteksi Indikasi Depresi{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block kelas_body %}{% endblock %}">
+<div class="wadah">
+  <header class="nav">
+    <a class="merek" href="{{ url_for('beranda') }}">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      </span>
+      <span class="nama">Deteksi Depresi</span>
+    </a>
+    <nav class="menu" aria-label="Navigasi utama">
+      <a href="{{ url_for('beranda') }}" {% if halaman == 'home' %}aria-current="page"{% endif %}>Home</a>
+      <a href="{{ url_for('klasifikasi') }}" {% if halaman == 'klasifikasi' %}aria-current="page"{% endif %}>Klasifikasi</a>
+      <a href="{{ url_for('tentang') }}" {% if halaman == 'tentang' %}aria-current="page"{% endif %}>Tentang</a>
+    </nav>
+  </header>
+
+  {% block isi %}{% endblock %}
+
+  <footer>
+    Hasil deteksi hanya indikasi dari pola bahasa, bukan diagnosis. Jika Anda sedang kesulitan, bicarakan dengan orang terdekat atau tenaga profesional.
+  </footer>
+</div>
+{% block skrip %}{% endblock %}
+</body>
+</html>

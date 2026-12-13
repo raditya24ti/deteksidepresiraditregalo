@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block judul %}Klasifikasi · Deteksi Indikasi Depresi{% endblock %}
+{% block isi %}
+<section class="hero">
+  <h1>Klasifikasi teks</h1>
+  <p>Tempel unggahan atau komentar berbahasa Inggris, minimal tiga kata, lalu tekan Analisis teks.</p>
+</section>
+
+<main>
+  <div class="kartu masukan">
+    <label for="teks" style="position:absolute;left:-9999px">Teks yang ingin dianalisis</label>
+    <textarea id="teks" placeholder="I feel so tired of everything and nobody understands me…"></textarea>
+    <div class="bawah">
+      <span class="hitung" id="hitung">0 kata</span>
+      <button class="tombol" id="btn">
+        <span id="btnteks">Analisis teks</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="galat" id="galat" role="alert"></p>
+  <div class="contoh" id="contoh" aria-label="Contoh kalimat"></div>
+
+  <section class="kartu" id="hasil" aria-live="polite">
+    <div class="status" id="status"><span class="titik"></span><span>Hasil analisis</span></div>
+    <p class="vonis" id="vonis"></p>
+
+    <div class="angka">
+      <div><span>Skor SVM</span><b id="skor"></b></div>
+      <div><span>Keyakinan</span><b id="yakin"></b></div>
+    </div>
+
+    <div class="spektrum" aria-hidden="true"><div class="penanda" id="penanda"></div></div>
+    <div class="ujung"><span>Normal</span><span>Depresi</span></div>
+
+    <div class="kata">
+      <h2>Kata yang paling memengaruhi hasil</h2>
+      <ul id="kata"></ul>
+    </div>
+    <p class="peringatan" id="peringatan" hidden></p>
+  </section>
+</main>
+{% endblock %}
+{% block skrip %}
+<script>
+const CONTOH = [
+  "I feel so empty every day, nothing makes me happy anymore and I just want to sleep forever.",
+  "Just finished my first 5k run this morning! Any tips for improving my pace?",
+  "idk why i even bother, nobody cares about me and i'm always alone",
+  "What's a good high protein breakfast for someone trying to bulk?"
+];
+const $ = id => document.getElementById(id);
+
+function hitungKata() {
+  const n = $("teks").value.trim().split(/\s+/).filter(Boolean).length;
+  $("hitung").textContent = n + " kata";
+}
+$("teks").addEventListener("input", hitungKata);
+
+CONTOH.forEach(t => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = t.length > 40 ? t.slice(0, 40).trim() + "…" : t;
+  b.title = t;
+  b.onclick = () => { $("teks").value = t; hitungKata(); analisis(); };
+  $("contoh").appendChild(b);
+});
+
+async function analisis() {
+  $("galat").textContent = "";
+  $("btn").disabled = true;
+  $("btnteks").textContent = "Menganalisis…";
+  try {
+    const r = await fetch("/api/predict", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: $("teks").value})
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      $("hasil").classList.remove("tampil");
+      $("galat").textContent = d.error || "Teks tidak dapat dianalisis.";
+      return;
+    }
+    tampilkan(d);
+  } catch (e) {
+    $("galat").textContent = "Server tidak merespons. Pastikan Flask sedang berjalan, lalu coba lagi.";
+  } finally {
+    $("btn").disabled = false;
+    $("btnteks").textContent = "Analisis teks";
+  }
+}
+
+function tampilkan(d) {
+  const dep = d.prediksi === "Depression";
+  const kelas = dep ? "d" : "n";
+  $("status").className = "status " + kelas;
+  $("vonis").className = "vonis " + kelas;
+  $("vonis").textContent = dep ? "Terindikasi depresi" : "Normal";
+
+  $("skor").textContent = (d.skor_svm > 0 ? "+" : "") + d.skor_svm.toFixed(3).replace(".", ",");
+  $("yakin").textContent = d.keyakinan.charAt(0).toUpperCase() + d.keyakinan.slice(1);
+
+  $("penanda").style.left = "50%";
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    $("penanda").style.left = Math.min(97, Math.max(3, d.skor_depression_0_1 * 100)) + "%";
+  }));
+
+  const ul = $("kata");
+  ul.innerHTML = "";
+  d.kata_berpengaruh.slice(0, 6).forEach(k => {
+    const li = document.createElement("li");
+    li.textContent = k.kata;
+    li.className = k.arah === "Depression" ? "d" : "n";
+    li.title = "Mendorong ke " + (k.arah === "Depression" ? "depresi" : "normal");
+    ul.appendChild(li);
+  });
+
+  $("peringatan").hidden = !d.peringatan;
+  $("peringatan").textContent = d.peringatan || "";
+
+  $("hasil").classList.remove("tampil");
+  void $("hasil").offsetWidth;
+  $("hasil").classList.add("tampil");
+  $("hasil").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+$("btn").onclick = analisis;
+$("teks").addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) analisis();
+});
+</script>
+{% endblock %}

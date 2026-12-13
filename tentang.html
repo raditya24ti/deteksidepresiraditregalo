@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block judul %}Tentang · Deteksi Indikasi Depresi{% endblock %}
+{% macro rb(x) %}{{ "{:,}".format(x|int).replace(",", ".") }}{% endmacro %}
+{% macro pct(x) %}{{ ("%.2f"|format(x|float * 100)).replace(".", ",") }}%{% endmacro %}
+{% block isi %}
+<section class="hero">
+  <h1>Tentang model</h1>
+  <p>Proyek Machine Learning untuk mendeteksi indikasi depresi dari tulisan di media sosial Reddit.</p>
+</section>
+
+<div class="isi">
+  <section class="kartu">
+    <h2>Hasil evaluasi</h2>
+    <div class="metrik">
+      <div><span>Accuracy</span><b>{{ pct(meta.accuracy) }}</b></div>
+      <div><span>Precision</span><b>{{ pct(meta.precision) }}</b></div>
+      <div><span>Recall</span><b>{{ pct(meta.recall) }}</b></div>
+      <div><span>F1-score</span><b>{{ pct(meta.f1) }}</b></div>
+      <div><span>ROC-AUC</span><b>{{ ("%.4f"|format(meta.roc_auc|float)).replace(".", ",") }}</b></div>
+    </div>
+    <p class="catatan-kecil">Diukur pada {{ rb(meta.jumlah_uji) }} teks data uji yang tidak pernah dilihat model saat pelatihan. Dari seluruh teks depresi, hanya {{ meta.false_negative }} yang tidak terdeteksi.</p>
+  </section>
+
+  <section class="kartu">
+    <h2>Dataset</h2>
+    <p><strong>Sentiment &amp; Mental Health Dataset (Reddit-Based)</strong> oleh Maaz Kareem di Kaggle. Dari tujuh label kondisi, dipakai dua kelas: <strong>Depression</strong> dan <strong>Normal</strong>, total {{ rb(meta.jumlah_data) }} teks setelah dibersihkan. Data dibagi 80% untuk pelatihan ({{ rb(meta.jumlah_latih) }} teks) dan 20% untuk pengujian ({{ rb(meta.jumlah_uji) }} teks).</p>
+  </section>
+
+  <section class="kartu">
+    <h2>Metode</h2>
+    <ol class="langkah">
+      <li><strong>Preprocessing:</strong> huruf kecil, hapus tautan, simbol, dan angka, ekspansi kontraksi, normalisasi slang, hapus stopwords (kata ganti orang pertama dan negasi tetap dipertahankan), lalu lemmatisasi.</li>
+      <li><strong>Ekstraksi fitur:</strong> TF-IDF unigram dan bigram, {{ "{:,}".format(meta.jumlah_fitur|int).replace(",", ".") }} fitur.</li>
+      <li><strong>Model:</strong> Support Vector Machine linear (LinearSVC) dengan C = {{ meta.parameter_C }}, dipilih melalui GridSearchCV 5-fold.</li>
+    </ol>
+  </section>
+
+  <section class="kartu">
+    <h2>Keterbatasan</h2>
+    <ul>
+      <li>Hanya untuk teks berbahasa Inggris dan hanya mengenal dua kelas, sehingga kondisi lain tetap dipaksa masuk ke salah satunya.</li>
+      <li>Teks kelas Normal pada data latih banyak bertopik kebugaran, sehingga model sebagian belajar membedakan topik.</li>
+      <li>Teks yang sangat pendek, sarkasme, dan metafora lebih sulit dibaca model.</li>
+      <li>Bukan alat diagnosis medis atau psikologis.</li>
+    </ul>
+  </section>
+
+  <section class="kartu">
+    <h2>Pembuat</h2>
+    <p><strong>Raditya Regalo Farhand</strong> (2455301155), Teknik Informatika, Politeknik Caltex Riau. Dibuat untuk mata kuliah Pembelajaran Mesin.</p>
+  </section>
+</div>
+{% endblock %}
