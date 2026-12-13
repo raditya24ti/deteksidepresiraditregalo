@@ -15,7 +15,11 @@ import re
 from collections import Counter
 from functools import lru_cache
 
-FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
+_DASAR = os.path.dirname(os.path.abspath(__file__))
+# File model boleh berada di subfolder model/ atau langsung di folder proyek.
+FOLDER = os.path.join(_DASAR, "model")
+if not os.path.isdir(FOLDER):
+    FOLDER = _DASAR
 
 
 def _baca(nama):
