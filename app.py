@@ -15,7 +15,7 @@ Endpoint:
 import math
 import os
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, abort, jsonify, render_template, request, send_from_directory
 
 from model_svm import META, prediksi
 
@@ -23,11 +23,19 @@ MIN_KATA = 3
 MAKS_KARAKTER = 20_000
 MAKS_BATCH = 1000
 
-# Di Vercel, file statis disajikan dari folder public/ (CDN).
-# Saat dijalankan lokal, Flask menyajikan folder yang sama di /static.
-app = Flask(__name__, static_folder="public/static", static_url_path="/static")
+DASAR = os.path.dirname(os.path.abspath(__file__))
+
+# Semua file (template, CSS, model) berada langsung di folder proyek.
+app = Flask(__name__, template_folder=DASAR, static_folder=None)
 app.json.ensure_ascii = False
 app.json.sort_keys = False
+
+
+@app.route("/static/<path:filename>", endpoint="static")
+def file_statis(filename):
+    if filename != "style.css":
+        abort(404)
+    return send_from_directory(DASAR, filename, mimetype="text/css")
 
 
 # ------------------------------------------------------------------ UTIL
